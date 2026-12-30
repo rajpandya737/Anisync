@@ -1,9 +1,12 @@
 import os.path
+import secrets
 from datetime import timedelta
 
 import dotenv
 
-TEST_MODE = True
+dotenv_path = os.path.join(os.path.dirname(__file__), "instance", ".env")
+dotenv.load_dotenv(dotenv_path)
+TEST_MODE = os.getenv("TEST_MODE") == "1"
 
 # Flask config
 HOST = "0.0.0.0"
@@ -11,13 +14,8 @@ PORT = 8000
 DEBUG = TEST_MODE
 SESSION_LIFETIME = timedelta(days=1)
 
-# Loads the secret key if it exists, otherwise uses a local host secret key
-# To any hackers reading this, this is not the secret key I use for production
-dotenv_path = os.path.join(os.path.dirname(__file__), "instance", ".env")
-dotenv.load_dotenv(dotenv_path)
-SECRET_KEY = os.getenv("SECRET_KEY")
-if SECRET_KEY is None:
-    SECRET_KEY = "Local Host Secret Key"
+# Render supplies a persistent key. Local runs can use a temporary one.
+SECRET_KEY = os.getenv("SECRET_KEY") or secrets.token_hex(32)
 
 # Anime list config
 START = 0

@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: anisync
+    runtime: python
+    plan: free
+    region: ohio
+    branch: render
+    autoDeployTrigger: "off"
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --chdir Anisync --bind 0.0.0.0:$PORT --workers 1 --threads 4 wsgi:app
+    healthCheckPath: /
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+    domains:
+      - anisync.live

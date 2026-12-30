@@ -1,6 +1,5 @@
-import logging
+import xml.etree.ElementTree as ET
 
-import defusedxml.ElementTree as ET
 from flask import (Flask, make_response, redirect, render_template, request,
                    session, url_for)
 
@@ -10,9 +9,6 @@ from data_processing import convertor
 app = Flask(__name__)
 app.config["SECRET_KEY"] = SECRET_KEY
 app.config["PERMANENT_SESSION_LIFETIME"] = SESSION_LIFETIME
-
-logging.basicConfig(level=logging.DEBUG)
-app.logger.setLevel(logging.DEBUG)
 
 
 # Home and Search page routes
@@ -53,7 +49,6 @@ def user():
     if "user" in session:
         user = session["user"]
         anime = convertor(user, START, END)
-        app.logger.debug(user)
         return render_template("list.html", anime_info=anime, user=user)
     return redirect(url_for("search"))
 

@@ -20,7 +20,7 @@ def mal(user: str, status="completed") -> list:
 
 
 def _extracted_from_mal_(session, link):
-    response = session.get(link)
+    response = session.get(link, timeout=(5, 15))
     response.raise_for_status()
     soup = bs4.BeautifulSoup(response.text, "html.parser")
     html_list = soup.find("table", attrs={"class": "list-table"})
@@ -106,13 +106,12 @@ def convert_to_string(input_string):
 def convertor(user: str, start: int, end: int, status: str = "completed") -> list:
     """Converts the anime list from MAL to a structured list with anime details."""
     
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
     c = conn.cursor()
 
     try:
         anime_list = decode_unicode(remove_blank_entries(mal(user, status)[start:end]))
-    except Exception as e:
-        print(e)
+    except requests.RequestException:
         anime_list = []
 
     list_info = []
